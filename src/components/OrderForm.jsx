@@ -4,6 +4,8 @@ import { createOrder, updateOrder } from '../lib/supabase'
 import { localDateStr } from '../lib/dates'
 import { getCustomers, addCustomer, normalizeCustomerName } from '../lib/customers'
 import BrandingPicker from './BrandingPicker'
+import BagLinesEditor from './BagLinesEditor'
+import { cleanBagLines, toBagRows } from '../lib/bags'
 import Combobox from './Combobox'
 import { COUNTRIES } from '../lib/countries'
 import { FACTORIES } from '../lib/factories'
@@ -31,8 +33,7 @@ const INITIAL = {
   selling_price: '',
   priority: 'normal',
   packaging: 'box',
-  bag_count: '',
-  bag_type: '',
+  bag_lines: toBagRows([]),
   branding: 'Default',
   readiness_date: '',
   delivery_address: '',
@@ -51,8 +52,7 @@ function toFormState(order) {
     selling_price: order.selling_price != null ? String(order.selling_price) : '',
     priority: order.priority ?? 'normal',
     packaging: order.packaging ?? 'box',
-    bag_count: order.bag_count != null ? String(order.bag_count) : '',
-    bag_type: order.bag_type ?? '',
+    bag_lines: toBagRows(order.bag_lines),
     branding: order.branding ?? 'Default',
     readiness_date: order.readiness_date ?? '',
     delivery_address: order.delivery_address ?? '',
@@ -104,8 +104,7 @@ export default function OrderForm({ user, order, copyFrom, onClose, onSuccess })
       po_number: form.po_number || null,
       destination_country: normalizeCustomerName(form.destination_country) || null,
       factory: normalizeCustomerName(form.factory) || null,
-      bag_count: form.bag_count ? parseInt(form.bag_count, 10) : null,
-      bag_type: form.bag_type.trim() || null,
+      bag_lines: cleanBagLines(form.bag_lines),
       delivery_address: form.delivery_address || null,
     }
     try {
@@ -297,32 +296,6 @@ export default function OrderForm({ user, order, copyFrom, onClose, onSuccess })
             </div>
 
             <div className="form-group">
-              <label htmlFor="bag_count">No. of Bags</label>
-              <input
-                id="bag_count"
-                name="bag_count"
-                type="number"
-                value={form.bag_count}
-                onChange={handleChange}
-                placeholder="e.g. 1120"
-                min="1"
-                step="1"
-              />
-            </div>
-
-            <div className="form-group">
-              <label htmlFor="bag_type">Type of Bags</label>
-              <input
-                id="bag_type"
-                name="bag_type"
-                type="text"
-                value={form.bag_type}
-                onChange={handleChange}
-                placeholder="e.g. 25 kg PP woven bag"
-              />
-            </div>
-
-            <div className="form-group">
               <label htmlFor="packaging">Packaging</label>
               <select id="packaging" name="packaging" value={form.packaging} onChange={handleChange}>
                 <option value="box">Box</option>
@@ -344,6 +317,15 @@ export default function OrderForm({ user, order, copyFrom, onClose, onSuccess })
                 onChange={(name) => setForm((f) => ({ ...f, factory: name }))}
                 placeholder="Pick or type a factory"
                 addLabel={(name) => `Use “${name}”`}
+              />
+            </div>
+
+            <div className="form-group form-group-full">
+              <label>Bags</label>
+              <BagLinesEditor
+                rows={form.bag_lines}
+                quantityKg={form.quantity}
+                onChange={(rows) => setForm((f) => ({ ...f, bag_lines: rows }))}
               />
             </div>
 

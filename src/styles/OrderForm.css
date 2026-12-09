@@ -133,3 +133,15 @@ form {
 .form-hint { display: block; margin-top: 6px; font-size: 12px; font-weight: 600; }
 .form-hint-profit { color: #16a34a; }
 .form-hint-loss { color: #dc2626; }
+
+/* Bag lines: count × type, kg per bag, remove — wraps to two rows on narrow screens */
+.bag-lines { display: flex; flex-direction: column; gap: 8px; }
+.bag-line { display: grid; grid-template-columns: 110px auto 1fr 110px auto; gap: 8px; align-items: center; }
+.bag-line-x { color: var(--text-muted, #a8a29e); }
+.bag-lines-footer { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.bag-lines-footer .form-hint { margin-top: 0; }
+@media (max-width: 600px) {
+  .bag-line { grid-template-columns: 1fr 1fr auto; }
+  .bag-line-x { display: none; }
+  .bag-line input[list] { grid-column: 1 / -1; grid-row: 2; }
+}

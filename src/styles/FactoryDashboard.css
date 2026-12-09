@@ -413,3 +413,4 @@
 }
 .factory-footer a { color: var(--f-text-light); }
 .factory-footer a:hover { color: var(--f-text-muted); }
+.factory-bag-line { display: block; }

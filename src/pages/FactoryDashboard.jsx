@@ -6,6 +6,7 @@ import markLight from '../assets/mark-light.png'
 import markDark from '../assets/mark-dark.png'
 import BrandingShowcase from '../components/BrandingShowcase'
 import '../styles/FactoryDashboard.css'
+import { formatBagLine } from '../lib/bags'
 
 const POLL_INTERVAL_MS = 20_000
 const THEME_STORAGE_KEY = 'micbac-factory-theme'
@@ -243,16 +244,14 @@ export default function FactoryDashboard() {
                       <span className="factory-field-label">Packaging</span>
                       <span className="factory-field-value">{order.packaging}</span>
                     </div>
-                    {order.bag_count && (
+                    {order.bag_lines?.length > 0 && (
                       <div className="factory-field">
-                        <span className="factory-field-label">No. of Bags</span>
-                        <span className="factory-field-value">{order.bag_count.toLocaleString()}</span>
-                      </div>
-                    )}
-                    {order.bag_type && (
-                      <div className="factory-field">
-                        <span className="factory-field-label">Bag Type</span>
-                        <span className="factory-field-value factory-field-value-raw">{order.bag_type}</span>
+                        <span className="factory-field-label">Bags</span>
+                        <span className="factory-field-value factory-field-value-raw">
+                          {order.bag_lines.map((line, i) => (
+                            <span key={i} className="factory-bag-line">{formatBagLine(line)}</span>
+                          ))}
+                        </span>
                       </div>
                     )}
                     {(order.status === 'ready' || order.status === 'dispatched') && order.delivery_address && (

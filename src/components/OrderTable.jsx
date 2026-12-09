@@ -5,6 +5,7 @@ import { localDateStr } from '../lib/dates'
 import { useIsMobile } from '../hooks/useIsMobile'
 import BrandingBadge from './BrandingBadge'
 import { orderProfit } from '../lib/profit'
+import { formatBagLine } from '../lib/bags'
 import '../styles/OrderTable.css'
 
 const STATUS_CLASS = {
@@ -101,8 +102,8 @@ function OrderDetail({ order, auditCache, loadingAudit }) {
         <div>
           <span className="detail-label">Bags</span>
           <span className="detail-value">
-            {order.bag_count || order.bag_type
-              ? [order.bag_count?.toLocaleString(), order.bag_type].filter(Boolean).join(' × ')
+            {order.bag_lines?.length
+              ? order.bag_lines.map((line, i) => <span key={i} className="detail-bag-line">{formatBagLine(line)}</span>)
               : '—'}
           </span>
         </div>

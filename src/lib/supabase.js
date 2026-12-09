@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { localDateStr } from './dates'
+import { formatBagLine } from './bags'
 
 // Schema source of truth: supabase/migrations/ (applied via `supabase db push`).
 
@@ -172,12 +173,12 @@ export async function getOrderStats() {
 export function exportOrdersToCSV(orders) {
   const headers = [
     'ID', 'Order No.', 'PO No.', 'Item', 'Quantity (kg)', 'Customer', 'Destination Country', 'Factory',
-    'Cost (USD)', 'Selling Price (USD)', 'No. of Bags', 'Bag Type', 'Packaging', 'Branding', 'Readiness Date', 'Status',
+    'Cost (USD)', 'Selling Price (USD)', 'Bags', 'Packaging', 'Branding', 'Readiness Date', 'Status',
     'Created By', 'Created At',
   ]
   const rows = orders.map((o) => [
     o.id, o.order_number, o.po_number, o.item, o.quantity, o.customer, o.destination_country, o.factory,
-    o.order_value, o.selling_price, o.bag_count, o.bag_type, o.packaging, o.branding, o.readiness_date, o.status,
+    o.order_value, o.selling_price, (o.bag_lines ?? []).map(formatBagLine).join('; '), o.packaging, o.branding, o.readiness_date, o.status,
     o.created_by, new Date(o.created_at).toLocaleDateString(),
   ])
 
