@@ -1,5 +1,5 @@
 import { Fragment, useState, useCallback } from 'react'
-import { ChevronDown, ChevronRight, Pencil, Ban } from 'lucide-react'
+import { ChevronDown, ChevronRight, Pencil, Ban, Copy } from 'lucide-react'
 import { getAuditTrail } from '../lib/supabase'
 import { localDateStr } from '../lib/dates'
 import { useIsMobile } from '../hooks/useIsMobile'
@@ -156,7 +156,7 @@ function OrderDetail({ order, auditCache, loadingAudit }) {
   )
 }
 
-export default function OrderTable({ orders, role, onEdit, onCancel }) {
+export default function OrderTable({ orders, role, onEdit, onDuplicate, onCancel }) {
   const [expanded, setExpanded] = useState(null)
   const [auditCache, setAuditCache] = useState({})
   const [loadingAudit, setLoadingAudit] = useState(null)
@@ -230,6 +230,9 @@ export default function OrderTable({ orders, role, onEdit, onCancel }) {
                     <div className="order-card-owner-actions">
                       <button className="btn-secondary" onClick={() => onEdit(order)}>
                         <Pencil size={14} /> Edit Order
+                      </button>
+                      <button className="btn-secondary" onClick={() => onDuplicate(order)}>
+                        <Copy size={14} /> Duplicate
                       </button>
                       {order.status !== 'cancelled' && (
                         <button className="btn-secondary btn-danger-outline" onClick={() => onCancel(order.id, order.status)}>
@@ -316,11 +319,16 @@ export default function OrderTable({ orders, role, onEdit, onCancel }) {
                   <tr className="detail-row">
                     <td colSpan={colSpan}>
                       <OrderDetail order={order} auditCache={auditCache} loadingAudit={loadingAudit} />
-                      {role === 'owner' && order.status !== 'cancelled' && (
+                      {role === 'owner' && (
                         <div className="detail-owner-actions">
-                          <button className="btn-secondary btn-danger-outline" onClick={() => onCancel(order.id, order.status)}>
-                            <Ban size={14} /> Cancel Order
+                          <button className="btn-secondary" onClick={() => onDuplicate(order)}>
+                            <Copy size={14} /> Duplicate
                           </button>
+                          {order.status !== 'cancelled' && (
+                            <button className="btn-secondary btn-danger-outline" onClick={() => onCancel(order.id, order.status)}>
+                              <Ban size={14} /> Cancel Order
+                            </button>
+                          )}
                         </div>
                       )}
                     </td>

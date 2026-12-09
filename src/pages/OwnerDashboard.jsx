@@ -32,7 +32,8 @@ export default function OwnerDashboard({ user, onLogout }) {
   })
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
-  // null = closed, 'new' = create mode, an order object = edit mode
+  // null = closed, 'new' = create mode, an order object = edit mode,
+  // { copyFrom: order } = create mode pre-filled from an existing order
   const [formTarget, setFormTarget] = useState(null)
   const isMobile = useIsMobile()
   const [filters, setFilters] = useState({
@@ -192,6 +193,7 @@ export default function OwnerDashboard({ user, onLogout }) {
             orders={orders}
             role="owner"
             onEdit={setFormTarget}
+            onDuplicate={(order) => setFormTarget({ copyFrom: order })}
             onCancel={handleCancel}
           />
         )}
@@ -200,7 +202,8 @@ export default function OwnerDashboard({ user, onLogout }) {
       {formTarget && (
         <OrderForm
           user={user}
-          order={formTarget === 'new' ? undefined : formTarget}
+          order={formTarget === 'new' || formTarget.copyFrom ? undefined : formTarget}
+          copyFrom={formTarget.copyFrom}
           onClose={() => setFormTarget(null)}
           onSuccess={() => {
             setFormTarget(null)

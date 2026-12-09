@@ -60,9 +60,17 @@ function toFormState(order) {
   }
 }
 
-export default function OrderForm({ user, order, onClose, onSuccess }) {
+// A duplicate starts as a new order with the source's fields, minus the ones that are specific to
+// one shipment: its PO and readiness date (the source's date is usually already past).
+function toDuplicateState(order) {
+  return { ...toFormState(order), po_number: '', readiness_date: '' }
+}
+
+export default function OrderForm({ user, order, copyFrom, onClose, onSuccess }) {
   const isEdit = !!order
-  const [form, setForm] = useState(() => (isEdit ? toFormState(order) : INITIAL))
+  const [form, setForm] = useState(() =>
+    isEdit ? toFormState(order) : copyFrom ? toDuplicateState(copyFrom) : INITIAL,
+  )
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [customers, setCustomers] = useState([])
@@ -140,7 +148,9 @@ export default function OrderForm({ user, order, onClose, onSuccess }) {
     >
       <div className="modal-content">
         <div className="modal-header">
-          <h2 id="form-title">{isEdit ? 'Edit Order' : 'New Order'}</h2>
+          <h2 id="form-title">
+            {isEdit ? 'Edit Order' : copyFrom ? `New Order (copy of ${copyFrom.order_number})` : 'New Order'}
+          </h2>
           <button className="btn-icon" onClick={onClose} aria-label="Close">
             <X size={20} />
           </button>
