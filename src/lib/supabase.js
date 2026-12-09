@@ -31,9 +31,10 @@ export async function getProfile(userId) {
 export async function getOrders({ status, priority, search, dateFrom, dateTo } = {}) {
   let query = supabase.from('orders').select('*').order('created_at', { ascending: false })
 
-  // Cancelled orders are a soft delete — hidden unless explicitly asked for.
+  // Cancelled orders are a soft delete, and a split original is replaced by its parts — both
+  // hidden unless explicitly asked for.
   if (status) query = query.eq('status', status)
-  else query = query.neq('status', 'cancelled')
+  else query = query.not('status', 'in', '(cancelled,split)')
   if (priority) query = query.eq('priority', priority)
   if (search) query = query.or(`item.ilike.%${search}%,customer.ilike.%${search}%`)
   if (dateFrom) query = query.gte('readiness_date', dateFrom)
@@ -128,6 +129,14 @@ export async function notifyDispatch(orderId) {
   return data
 }
 
+// Atomic on the server (split_order in supabase/migrations): creates the parts, marks the
+// original 'split' and writes the audit entries, or does nothing at all.
+export async function splitOrder(orderId, parts) {
+  const { data, error } = await supabase.rpc('split_order', { p_order_id: orderId, p_parts: parts })
+  if (error) throw error
+  return data
+}
+
 export async function getAuditTrail(orderId) {
   const { data, error } = await supabase
     .from('audit_trail')
@@ -143,7 +152,7 @@ export async function getOrderStats() {
   const { data, error } = await supabase
     .from('orders')
     .select('status, priority, selling_price, readiness_date')
-    .neq('status', 'cancelled')
+    .not('status', 'in', '(cancelled,split)')
   if (error) throw error
 
   const today = localDateStr()

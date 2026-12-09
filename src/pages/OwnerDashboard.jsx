@@ -3,6 +3,7 @@ import { Plus, Search, Download, RefreshCw, Archive } from 'lucide-react'
 import TopNav from '../components/TopNav'
 import OrderForm from '../components/OrderForm'
 import OrderTable from '../components/OrderTable'
+import SplitOrderDialog from '../components/SplitOrderDialog'
 import { getOrders, getOrderStats, exportOrdersToCSV, updateOrderStatus } from '../lib/supabase'
 import { useIsMobile } from '../hooks/useIsMobile'
 import '../styles/OwnerDashboard.css'
@@ -35,6 +36,7 @@ export default function OwnerDashboard({ user, onLogout }) {
   // null = closed, 'new' = create mode, an order object = edit mode,
   // { copyFrom: order } = create mode pre-filled from an existing order
   const [formTarget, setFormTarget] = useState(null)
+  const [splitTarget, setSplitTarget] = useState(null)
   const isMobile = useIsMobile()
   const [filters, setFilters] = useState({
     status: 'all',
@@ -194,6 +196,7 @@ export default function OwnerDashboard({ user, onLogout }) {
             role="owner"
             onEdit={setFormTarget}
             onDuplicate={(order) => setFormTarget({ copyFrom: order })}
+            onSplit={setSplitTarget}
             onCancel={handleCancel}
           />
         )}
@@ -207,6 +210,17 @@ export default function OwnerDashboard({ user, onLogout }) {
           onClose={() => setFormTarget(null)}
           onSuccess={() => {
             setFormTarget(null)
+            fetchData()
+          }}
+        />
+      )}
+
+      {splitTarget && (
+        <SplitOrderDialog
+          order={splitTarget}
+          onClose={() => setSplitTarget(null)}
+          onSuccess={() => {
+            setSplitTarget(null)
             fetchData()
           }}
         />

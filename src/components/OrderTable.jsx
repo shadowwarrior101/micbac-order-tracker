@@ -1,5 +1,5 @@
 import { Fragment, useState, useCallback } from 'react'
-import { ChevronDown, ChevronRight, Pencil, Ban, Copy } from 'lucide-react'
+import { ChevronDown, ChevronRight, Pencil, Ban, Copy, Scissors } from 'lucide-react'
 import { getAuditTrail } from '../lib/supabase'
 import { localDateStr } from '../lib/dates'
 import { useIsMobile } from '../hooks/useIsMobile'
@@ -15,6 +15,7 @@ const STATUS_CLASS = {
   ready: 'badge-ready',
   dispatched: 'badge-dispatched',
   cancelled: 'badge-cancelled',
+  split: 'badge-cancelled',
 }
 
 const STATUS_LABEL = {
@@ -23,6 +24,7 @@ const STATUS_LABEL = {
   ready: 'Ready',
   dispatched: 'Dispatched',
   cancelled: 'Cancelled',
+  split: 'Split',
 }
 
 const PRIORITY_CLASS = {
@@ -52,6 +54,9 @@ const currency = (n) =>
 const kg = (n) => `${n.toLocaleString()} kg`
 
 const today = () => localDateStr()
+
+// Only an original that hasn't left the factory can be split; parts can't be split again.
+const canSplit = (order) => !order.parent_order_id && ['pending', 'production', 'ready'].includes(order.status)
 
 function PriorityBadge({ priority }) {
   return (
@@ -163,7 +168,7 @@ function OrderDetail({ order, auditCache, loadingAudit }) {
   )
 }
 
-export default function OrderTable({ orders, role, onEdit, onDuplicate, onCancel }) {
+export default function OrderTable({ orders, role, onEdit, onDuplicate, onSplit, onCancel }) {
   const [expanded, setExpanded] = useState(null)
   const [auditCache, setAuditCache] = useState({})
   const [loadingAudit, setLoadingAudit] = useState(null)
@@ -241,6 +246,11 @@ export default function OrderTable({ orders, role, onEdit, onDuplicate, onCancel
                       <button className="btn-secondary" onClick={() => onDuplicate(order)}>
                         <Copy size={14} /> Duplicate
                       </button>
+                      {canSplit(order) && (
+                        <button className="btn-secondary" onClick={() => onSplit(order)}>
+                          <Scissors size={14} /> Split
+                        </button>
+                      )}
                       {order.status !== 'cancelled' && (
                         <button className="btn-secondary btn-danger-outline" onClick={() => onCancel(order.id, order.status)}>
                           <Ban size={14} /> Cancel Order
@@ -331,6 +341,11 @@ export default function OrderTable({ orders, role, onEdit, onDuplicate, onCancel
                           <button className="btn-secondary" onClick={() => onDuplicate(order)}>
                             <Copy size={14} /> Duplicate
                           </button>
+                          {canSplit(order) && (
+                            <button className="btn-secondary" onClick={() => onSplit(order)}>
+                              <Scissors size={14} /> Split into truck loads
+                            </button>
+                          )}
                           {order.status !== 'cancelled' && (
                             <button className="btn-secondary btn-danger-outline" onClick={() => onCancel(order.id, order.status)}>
                               <Ban size={14} /> Cancel Order

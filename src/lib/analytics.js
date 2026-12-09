@@ -148,7 +148,7 @@ export async function getAnalyticsSummary() {
     supabase
       .from('orders')
       .select('id, customer, status, order_value, selling_price, readiness_date, created_at, updated_at')
-      .neq('status', 'cancelled'),
+      .not('status', 'in', '(cancelled,split)'),
     supabase.from('audit_trail').select('order_id, action, changed_at'),
   ])
   if (ordersError) throw ordersError
