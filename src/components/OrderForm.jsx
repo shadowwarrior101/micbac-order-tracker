@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react'
-import { X, Save, Paperclip } from 'lucide-react'
+import { X, Save } from 'lucide-react'
 import { createOrder, updateOrder } from '../lib/supabase'
 import { localDateStr } from '../lib/dates'
 import { getCustomers, addCustomer, normalizeCustomerName } from '../lib/customers'
 import BrandingPicker from './BrandingPicker'
 import BagLinesEditor from './BagLinesEditor'
+import AttachmentPicker from './AttachmentPicker'
+import OrderAttachments from './OrderAttachments'
+import { uploadOrderDocument } from '../lib/orderDocuments'
 import { cleanBagLines, toBagRows } from '../lib/bags'
 import Combobox from './Combobox'
 import { COUNTRIES } from '../lib/countries'
@@ -74,6 +77,7 @@ export default function OrderForm({ user, order, copyFrom, onClose, onSuccess })
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [customers, setCustomers] = useState([])
+  const [pendingFiles, setPendingFiles] = useState([])
 
   useEffect(() => {
     getCustomers()
@@ -108,11 +112,9 @@ export default function OrderForm({ user, order, copyFrom, onClose, onSuccess })
       delivery_address: form.delivery_address || null,
     }
     try {
-      if (isEdit) {
-        await updateOrder(order.id, payload, user.username)
-      } else {
-        await createOrder(payload, user.username)
-      }
+      const saved = isEdit
+        ? await updateOrder(order.id, payload, user.username)
+        : await createOrder(payload, user.username)
       // Remember a newly typed customer for next time. Best-effort: the order is already saved,
       // so a failure here shouldn't surface as an order error.
       const known = customers.some((c) => c.name.toLowerCase() === customer.toLowerCase())
@@ -122,6 +124,20 @@ export default function OrderForm({ user, order, copyFrom, onClose, onSuccess })
         } catch (err) {
           console.error('Failed to save new customer:', err)
         }
+      }
+      // The order is saved at this point, so a failed upload is reported but doesn't keep the
+      // form open (submitting again would create a second order).
+      const failed = []
+      for (const { file, docType } of pendingFiles) {
+        try {
+          await uploadOrderDocument(saved.id, docType, file)
+        } catch (err) {
+          console.error('Attachment upload failed:', err)
+          failed.push(`${file.name}: ${err.message}`)
+        }
+      }
+      if (failed.length) {
+        window.alert(`Order saved, but these attachments didn't upload — add them again from Edit:\n${failed.join('\n')}`)
       }
       onSuccess()
     } catch (err) {
@@ -359,11 +375,9 @@ export default function OrderForm({ user, order, copyFrom, onClose, onSuccess })
             </div>
 
             <div className="form-group form-group-full">
-              <label>Attachments</label>
-              <div className="attachment-dropzone">
-                <Paperclip size={18} />
-                <span>Drag files here or click to upload (coming soon)</span>
-              </div>
+              <label>Attachments (PO, sales contract)</label>
+              {isEdit && <OrderAttachments orderId={order.id} canDelete />}
+              <AttachmentPicker pending={pendingFiles} onChange={setPendingFiles} />
             </div>
           </div>
 

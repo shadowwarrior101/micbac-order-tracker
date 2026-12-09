@@ -145,3 +145,10 @@ form {
   .bag-line-x { display: none; }
   .bag-line input[list] { grid-column: 1 / -1; grid-row: 2; }
 }
+
+/* Order attachments: type select + dropzone, then the saved / pending files */
+.attachment-picker { display: flex; flex-direction: column; gap: 8px; }
+.attachment-picker-row { display: flex; gap: 8px; align-items: stretch; }
+.attachment-picker-row select { width: auto; flex: 0 0 auto; }
+.attachment-picker .attachment-dropzone { flex: 1; cursor: pointer; font: inherit; font-size: 13px; }
+.attachment-dropzone-active { border-color: var(--accent, #3b82f6); color: var(--text); }

@@ -4,6 +4,7 @@ import { getAuditTrail } from '../lib/supabase'
 import { localDateStr } from '../lib/dates'
 import { useIsMobile } from '../hooks/useIsMobile'
 import BrandingBadge from './BrandingBadge'
+import OrderAttachments from './OrderAttachments'
 import { orderProfit } from '../lib/profit'
 import { formatBagLine } from '../lib/bags'
 import '../styles/OrderTable.css'
@@ -127,6 +128,11 @@ function OrderDetail({ order, auditCache, loadingAudit }) {
         {order.updated_at !== order.created_at && (
           <p className="detail-updated">Last updated: {new Date(order.updated_at).toLocaleString()}</p>
         )}
+      </div>
+
+      <div className="audit-section">
+        <h4>Attachments</h4>
+        <OrderAttachments orderId={order.id} />
       </div>
 
       <div className="audit-section">
