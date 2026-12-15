@@ -5,6 +5,7 @@ import { localDateStr } from '../lib/dates'
 import markLight from '../assets/mark-light.png'
 import markDark from '../assets/mark-dark.png'
 import BrandingShowcase from '../components/BrandingShowcase'
+import ShareOrderButton from '../components/ShareOrderButton'
 import '../styles/FactoryDashboard.css'
 import { formatBagLine } from '../lib/bags'
 
@@ -279,6 +280,8 @@ export default function FactoryDashboard() {
                       {order.notes}
                     </div>
                   )}
+
+                  <ShareOrderButton order={order} />
 
                   {step && (
                     <button

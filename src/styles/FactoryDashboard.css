@@ -414,3 +414,23 @@
 .factory-footer a { color: var(--f-text-light); }
 .factory-footer a:hover { color: var(--f-text-muted); }
 .factory-bag-line { display: block; }
+
+/* Share as image (WhatsApp etc.) — secondary to the status action below it */
+.factory-share {
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 12px;
+  border: 1px solid var(--f-border2);
+  border-radius: 11px;
+  background: var(--f-surface2);
+  color: var(--f-text);
+  font-size: 14px;
+  font-weight: 600;
+  font-family: 'Inter Tight', sans-serif;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.factory-share:disabled { opacity: 0.55; cursor: progress; }
