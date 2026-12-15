@@ -261,6 +261,12 @@ export default function FactoryDashboard() {
                         <span className="factory-field-value factory-field-value-raw">{order.delivery_address}</span>
                       </div>
                     )}
+                    {order.truck_destination && (
+                      <div className="factory-field">
+                        <span className="factory-field-label">Truck To</span>
+                        <span className="factory-field-value">{order.truck_destination}</span>
+                      </div>
+                    )}
                     {order.destination_country && (
                       <div className="factory-field">
                         <span className="factory-field-label">Destination</span>

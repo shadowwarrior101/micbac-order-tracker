@@ -9,6 +9,7 @@ const order = {
   packaging: 'bag',
   branding: 'Without branding 135 cm',
   destination_country: 'Malaysia',
+  truck_destination: 'Kolkata',
   readiness_date: '2026-12-20',
   updated_at: '2026-12-10T08:00:00Z',
   bag_lines: [
@@ -39,13 +40,13 @@ describe('shareCardFields', () => {
       ['Bags', '29 × Jumbo bag (800 kg) = 23,200 kg'],
       ['', '7 × Jumbo bag filled with 25 kg bags'],
       ['Branding', 'Without branding 135 cm'],
-      ['Destination', 'Malaysia'],
+      ['Truck to', 'Kolkata'],
     ])
   })
 
   it('never includes customer, address, notes, PO, prices, factory or creator', () => {
     const text = JSON.stringify(shareCardFields(order))
-    for (const secret of ['PUREBLEACH', 'Dock Rd', 'MB VALUE', 'PO-123', '9240', '9,240', 'Dhanbad', 'nilesh']) {
+    for (const secret of ['Malaysia', 'PUREBLEACH', 'Dock Rd', 'MB VALUE', 'PO-123', '9240', '9,240', 'Dhanbad', 'nilesh']) {
       expect(text).not.toContain(secret)
     }
   })
@@ -55,7 +56,7 @@ describe('shareCardFields', () => {
   })
 
   it('shows the dispatch date for dispatched orders and skips empty fields', () => {
-    const fields = shareCardFields({ ...order, status: 'dispatched', destination_country: null, bag_lines: [] })
+    const fields = shareCardFields({ ...order, status: 'dispatched', truck_destination: null, bag_lines: [] })
     expect(fields.status).toBe('DISPATCHED')
     expect(fields.dateLine).toBe('Dispatched 10 Dec 2026')
     expect(fields.rows.map(([label]) => label)).toEqual(['Product', 'Quantity', 'Packaging', 'Branding'])

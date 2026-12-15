@@ -31,6 +31,7 @@ const INITIAL = {
   customer: '',
   po_number: '',
   destination_country: '',
+  truck_destination: '',
   factory: '',
   order_value: '',
   selling_price: '',
@@ -50,6 +51,7 @@ function toFormState(order) {
     customer: order.customer ?? '',
     po_number: order.po_number ?? '',
     destination_country: order.destination_country ?? '',
+    truck_destination: order.truck_destination ?? '',
     factory: order.factory ?? '',
     order_value: order.order_value != null ? String(order.order_value) : '',
     selling_price: order.selling_price != null ? String(order.selling_price) : '',
@@ -107,6 +109,7 @@ export default function OrderForm({ user, order, copyFrom, onClose, onSuccess })
       selling_price: form.selling_price ? parseFloat(form.selling_price) : null,
       po_number: form.po_number || null,
       destination_country: normalizeCustomerName(form.destination_country) || null,
+      truck_destination: form.truck_destination.trim() || null,
       factory: normalizeCustomerName(form.factory) || null,
       bag_lines: cleanBagLines(form.bag_lines),
       delivery_address: form.delivery_address || null,
@@ -333,6 +336,18 @@ export default function OrderForm({ user, order, copyFrom, onClose, onSuccess })
                 onChange={(name) => setForm((f) => ({ ...f, factory: name }))}
                 placeholder="Pick or type a factory"
                 addLabel={(name) => `Use “${name}”`}
+              />
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="truck_destination">Truck Destination (city)</label>
+              <input
+                id="truck_destination"
+                name="truck_destination"
+                type="text"
+                value={form.truck_destination}
+                onChange={handleChange}
+                placeholder="Where the loaded truck goes, e.g. Kolkata"
               />
             </div>
 

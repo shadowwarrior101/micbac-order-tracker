@@ -82,6 +82,10 @@ function OrderDetail({ order, auditCache, loadingAudit }) {
           <span className="detail-value">{order.destination_country || '—'}</span>
         </div>
         <div>
+          <span className="detail-label">Truck Destination</span>
+          <span className="detail-value">{order.truck_destination || '—'}</span>
+        </div>
+        <div>
           <span className="detail-label">PO Number</span>
           <span className="detail-value">{order.po_number || '—'}</span>
         </div>

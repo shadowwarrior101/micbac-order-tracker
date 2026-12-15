@@ -28,7 +28,8 @@ export function shareCardFields(order) {
     ['Packaging', packagingLabel(order.packaging)],
     ...(order.bag_lines ?? []).map((line, i) => [i === 0 ? 'Bags' : '', formatBagLine(line)]),
     ['Branding', order.branding],
-    ['Destination', order.destination_country],
+    // The truck's city, not the export country: the card is for loading and driving the truck.
+    ['Truck to', order.truck_destination],
   ].filter(([, value]) => value != null && value !== '')
 
   return {
