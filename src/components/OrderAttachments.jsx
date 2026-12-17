@@ -7,19 +7,19 @@ const typeLabel = (value) => ORDER_DOC_TYPES.find((t) => t.value === value)?.lab
 
 // Saved attachments of one order. canDelete is a UI convenience only: RLS and the storage
 // policies are what actually restrict deletes to the owner.
-export default function OrderAttachments({ orderId, canDelete = false, refreshKey = 0 }) {
+export default function OrderAttachments({ orderId, canDelete = false, refreshKey = 0, withUploader = true }) {
   const [docs, setDocs] = useState(null)
   const [error, setError] = useState(null)
 
   useEffect(() => {
     let cancelled = false
-    getOrderDocuments(orderId)
+    getOrderDocuments(orderId, { withUploader })
       .then((rows) => !cancelled && setDocs(rows))
       .catch((err) => !cancelled && setError(err.message))
     return () => {
       cancelled = true
     }
-  }, [orderId, refreshKey])
+  }, [orderId, refreshKey, withUploader])
 
   const open = async (doc) => {
     setError(null)
@@ -55,10 +55,16 @@ export default function OrderAttachments({ orderId, canDelete = false, refreshKe
             <span className="attachment-name">{doc.file_name}</span>
           </button>
           <span className="attachment-meta">
-            {doc.created_by} · {new Date(doc.created_at).toLocaleDateString()}
+            {doc.created_by ? `${doc.created_by} · ` : ''}
+            {new Date(doc.created_at).toLocaleDateString()}
           </span>
           {canDelete && (
-            <button type="button" className="btn-icon-sm" onClick={() => remove(doc)} aria-label={`Delete ${doc.file_name}`}>
+            <button
+              type="button"
+              className="btn-icon-sm"
+              onClick={() => remove(doc)}
+              aria-label={`Delete ${doc.file_name}`}
+            >
               <Trash2 size={13} />
             </button>
           )}

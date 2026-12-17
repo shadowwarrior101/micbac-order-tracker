@@ -1,5 +1,6 @@
 import { Fragment, useState, useCallback } from 'react'
 import { ChevronDown, ChevronRight, Pencil, Ban, Copy, Scissors } from 'lucide-react'
+import AttachmentMarker from './AttachmentMarker'
 import { getAuditTrail } from '../lib/supabase'
 import { localDateStr } from '../lib/dates'
 import { useIsMobile } from '../hooks/useIsMobile'
@@ -221,6 +222,7 @@ export default function OrderTable({ orders, role, onEdit, onDuplicate, onSplit,
                   <div className="order-card-customer">{order.customer}</div>
                   <div className="order-card-po">
                     {[order.order_number, order.po_number && `PO ${order.po_number}`].filter(Boolean).join(' · ') || '—'}
+                    <AttachmentMarker order={order} />
                   </div>
                 </div>
                 <PriorityBadge priority={order.priority} />
@@ -307,7 +309,10 @@ export default function OrderTable({ orders, role, onEdit, onDuplicate, onSplit,
                   <td data-label="Priority">
                     <PriorityBadge priority={order.priority} />
                   </td>
-                  <td className="cell-po" data-label="Order No.">{order.order_number || '—'}</td>
+                  <td className="cell-po" data-label="Order No.">
+                    {order.order_number || '—'}
+                    <AttachmentMarker order={order} />
+                  </td>
                   <td className="cell-item" data-label="Item">
                     {order.item}
                     {isOverdue && <span className="overdue-tag">OVERDUE</span>}

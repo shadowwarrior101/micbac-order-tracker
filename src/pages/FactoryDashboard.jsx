@@ -6,6 +6,7 @@ import markLight from '../assets/mark-light.png'
 import markDark from '../assets/mark-dark.png'
 import BrandingShowcase from '../components/BrandingShowcase'
 import ShareOrderButton from '../components/ShareOrderButton'
+import OrderAttachments from '../components/OrderAttachments'
 import '../styles/FactoryDashboard.css'
 import { formatBagLine } from '../lib/bags'
 
@@ -284,6 +285,14 @@ export default function FactoryDashboard() {
                     <div className="factory-notes">
                       <span className="factory-notes-label">Notes</span>
                       {order.notes}
+                    </div>
+                  )}
+
+                  {/* POs never reach here: anon RLS returns only non-PO attachments. */}
+                  {order.order_documents?.length > 0 && (
+                    <div className="factory-attachments">
+                      <span className="factory-field-label">Attachments</span>
+                      <OrderAttachments orderId={order.id} withUploader={false} />
                     </div>
                   )}
 

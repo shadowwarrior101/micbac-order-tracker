@@ -12,10 +12,13 @@ export const ORDER_DOC_TYPES = [
 
 export const MAX_ORDER_DOC_BYTES = 20 * 1024 * 1024
 
-export async function getOrderDocuments(orderId) {
+// The factory (anon) has a column grant without created_by, so it must ask for the narrower list.
+const PUBLIC_COLUMNS = 'id, order_id, doc_type, file_name, storage_path, created_at'
+
+export async function getOrderDocuments(orderId, { withUploader = true } = {}) {
   const { data, error } = await supabase
     .from('order_documents')
-    .select('*')
+    .select(withUploader ? `${PUBLIC_COLUMNS}, created_by` : PUBLIC_COLUMNS)
     .eq('order_id', orderId)
     .order('created_at', { ascending: false })
   if (error) throw error
@@ -28,7 +31,9 @@ export async function uploadOrderDocument(orderId, docType, file) {
   if (file.size > MAX_ORDER_DOC_BYTES) throw new Error(`${file.name} is larger than 20 MB.`)
   const ext = file.name.includes('.') ? file.name.split('.').pop().toLowerCase() : 'bin'
   const path = `${orderId}/${docType}-${crypto.randomUUID()}.${ext}`
-  const { error: uploadError } = await supabase.storage.from(BUCKET).upload(path, file, { contentType: file.type || undefined })
+  const { error: uploadError } = await supabase.storage
+    .from(BUCKET)
+    .upload(path, file, { contentType: file.type || undefined })
   if (uploadError) throw uploadError
 
   const { data, error } = await supabase

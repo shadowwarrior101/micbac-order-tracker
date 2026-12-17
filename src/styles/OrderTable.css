@@ -286,3 +286,13 @@
 .attachment-empty { font-size: 13px; color: var(--text-muted); margin: 0; }
 .attachment-error { font-size: 13px; color: #dc2626; margin: 0; }
 @media (max-width: 600px) { .attachment-meta { display: none; } }
+
+.attachment-marker {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 6px;
+  font-size: 11px;
+  color: var(--text-muted, #888);
+  vertical-align: middle;
+}

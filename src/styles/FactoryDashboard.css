@@ -434,3 +434,12 @@
   gap: 8px;
 }
 .factory-share:disabled { opacity: 0.55; cursor: progress; }
+
+/* Attachment list (shared component) restyled with the factory theme variables. */
+.factory-attachments { margin-bottom: 14px; }
+.factory-attachments .factory-field-label { display: block; margin-bottom: 6px; }
+.factory-attachments .attachment-item { border-color: var(--f-border2); padding: 10px 12px; }
+.factory-attachments .attachment-open { color: var(--f-text); }
+.factory-attachments .attachment-type { background: var(--f-notes-bg); color: var(--f-text-light); }
+.factory-attachments .attachment-meta,
+.factory-attachments .attachment-empty { color: var(--f-text-light); }
