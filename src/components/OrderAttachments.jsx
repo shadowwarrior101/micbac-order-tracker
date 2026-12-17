@@ -7,24 +7,24 @@ const typeLabel = (value) => ORDER_DOC_TYPES.find((t) => t.value === value)?.lab
 
 // Saved attachments of one order. canDelete is a UI convenience only: RLS and the storage
 // policies are what actually restrict deletes to the owner.
-export default function OrderAttachments({ orderId, canDelete = false, refreshKey = 0, withUploader = true }) {
+export default function OrderAttachments({ orderId, canDelete = false, refreshKey = 0, factoryView = false }) {
   const [docs, setDocs] = useState(null)
   const [error, setError] = useState(null)
 
   useEffect(() => {
     let cancelled = false
-    getOrderDocuments(orderId, { withUploader })
+    getOrderDocuments(orderId, { factoryView })
       .then((rows) => !cancelled && setDocs(rows))
       .catch((err) => !cancelled && setError(err.message))
     return () => {
       cancelled = true
     }
-  }, [orderId, refreshKey, withUploader])
+  }, [orderId, refreshKey, factoryView])
 
   const open = async (doc) => {
     setError(null)
     try {
-      await openOrderDocument(doc)
+      await openOrderDocument(doc, { factoryView })
     } catch (err) {
       setError(err.message)
     }

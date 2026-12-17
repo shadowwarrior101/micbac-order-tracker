@@ -1,4 +1,4 @@
-import { supabase } from './supabase'
+import { supabase, factorySupabase } from './supabase'
 
 // Private bucket: files are only reachable through signed URLs (see the order_documents migration).
 const BUCKET = 'order-documents'
@@ -15,10 +15,10 @@ export const MAX_ORDER_DOC_BYTES = 20 * 1024 * 1024
 // The factory (anon) has a column grant without created_by, so it must ask for the narrower list.
 const PUBLIC_COLUMNS = 'id, order_id, doc_type, file_name, storage_path, created_at'
 
-export async function getOrderDocuments(orderId, { withUploader = true } = {}) {
-  const { data, error } = await supabase
+export async function getOrderDocuments(orderId, { factoryView = false } = {}) {
+  const { data, error } = await (factoryView ? factorySupabase : supabase)
     .from('order_documents')
-    .select(withUploader ? `${PUBLIC_COLUMNS}, created_by` : PUBLIC_COLUMNS)
+    .select(factoryView ? PUBLIC_COLUMNS : `${PUBLIC_COLUMNS}, created_by`)
     .eq('order_id', orderId)
     .order('created_at', { ascending: false })
   if (error) throw error
@@ -51,10 +51,12 @@ export async function uploadOrderDocument(orderId, docType, file) {
 
 // The tab is opened before the await: browsers (Safari especially) block window.open calls that
 // aren't directly inside the click handler.
-export async function openOrderDocument(doc) {
+export async function openOrderDocument(doc, { factoryView = false } = {}) {
   const win = window.open('', '_blank')
   try {
-    const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(doc.storage_path, SIGNED_URL_SECONDS)
+    const { data, error } = await (factoryView ? factorySupabase : supabase).storage
+      .from(BUCKET)
+      .createSignedUrl(doc.storage_path, SIGNED_URL_SECONDS)
     if (error) throw error
     if (win) {
       win.opener = null

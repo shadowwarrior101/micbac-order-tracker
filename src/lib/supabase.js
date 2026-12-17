@@ -9,6 +9,13 @@ const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
 
 export const supabase = createClient(supabaseUrl || '', supabaseAnonKey || '')
 
+// The factory page needs no login, and RLS has its own anon policies for it. This client never
+// picks up a saved session: with a shared one, someone signed in on the same browser as a
+// view-only user got that role on the factory page, and their status changes were ignored.
+export const factorySupabase = createClient(supabaseUrl || '', supabaseAnonKey || '', {
+  auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'micbac-factory' },
+})
+
 export async function signIn(email, password) {
   const { data, error } = await supabase.auth.signInWithPassword({ email, password })
   if (error) throw error
@@ -28,10 +35,10 @@ export async function getProfile(userId) {
   return data
 }
 
-export async function getOrders({ status, priority, search, dateFrom, dateTo } = {}) {
+export async function getOrders({ status, priority, search, dateFrom, dateTo, client = supabase } = {}) {
   // order_documents(doc_type) feeds the 📎 marker. RLS filters it per viewer, so the factory's
   // count already leaves out POs.
-  let query = supabase.from('orders').select('*, order_documents(doc_type)').order('created_at', { ascending: false })
+  let query = client.from('orders').select('*, order_documents(doc_type)').order('created_at', { ascending: false })
 
   // Cancelled orders are a soft delete, and a split original is replaced by its parts — both
   // hidden unless explicitly asked for.
@@ -94,14 +101,16 @@ export async function updateOrder(orderId, fields, changedBy) {
 
 // No .select() here on purpose: returning the row makes Postgres also check the *new* row
 // against SELECT policies, and Factory (anon) can't read orders once they're dispatched — so
-// a returning update would fail its own last step.
-export async function updateOrderStatus(orderId, newStatus, changedBy, currentStatus, notes = '') {
-  const { error } = await supabase
+// a returning update would fail its own last step. The count is checked instead, because an
+// update blocked by RLS changes 0 rows without reporting an error.
+export async function updateOrderStatus(orderId, newStatus, changedBy, currentStatus, { notes = '', client = supabase } = {}) {
+  const { error, count } = await client
     .from('orders')
-    .update({ status: newStatus, updated_at: new Date().toISOString() })
+    .update({ status: newStatus, updated_at: new Date().toISOString() }, { count: 'exact' })
     .eq('id', orderId)
 
   if (error) throw error
+  if (count === 0) throw new Error('The order was not updated. Refresh the page and try again.')
 
   const actionMap = {
     production: 'Started Production',
@@ -110,7 +119,7 @@ export async function updateOrderStatus(orderId, newStatus, changedBy, currentSt
     cancelled: 'Cancelled',
   }
 
-  await supabase.from('audit_trail').insert({
+  await client.from('audit_trail').insert({
     order_id: orderId,
     action: actionMap[newStatus] || `Status → ${newStatus}`,
     old_status: currentStatus,

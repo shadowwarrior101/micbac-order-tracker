@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { RefreshCw, PlayCircle, CheckCircle2, Truck, Sun, Moon } from 'lucide-react'
-import { getOrders, updateOrderStatus } from '../lib/supabase'
+import { factorySupabase, getOrders, updateOrderStatus } from '../lib/supabase'
 import { localDateStr } from '../lib/dates'
 import markLight from '../assets/mark-light.png'
 import markDark from '../assets/mark-dark.png'
@@ -56,8 +56,8 @@ export default function FactoryDashboard() {
     setError(null)
     try {
       const [groups, dispatched] = await Promise.all([
-        Promise.all(Object.keys(STEPS).map((status) => getOrders({ status }))),
-        getOrders({ status: 'dispatched' }),
+        Promise.all(Object.keys(STEPS).map((status) => getOrders({ status, client: factorySupabase }))),
+        getOrders({ status: 'dispatched', client: factorySupabase }),
       ])
       const bySoonest = (a, b) => a.readiness_date.localeCompare(b.readiness_date)
       setOrders(groups.flatMap((g) => g.sort(bySoonest)))
@@ -81,7 +81,7 @@ export default function FactoryDashboard() {
     if (step.confirm && !window.confirm(step.confirm)) return
     setUpdating(order.id)
     try {
-      await updateOrderStatus(order.id, step.next, 'factory', order.status)
+      await updateOrderStatus(order.id, step.next, 'factory', order.status, { client: factorySupabase })
       // Freightysh dispatch email (notifyDispatch, src/lib/supabase.js) is paused pending Resend
       // domain verification. It used to hang off the owner's Dispatch button; dispatch now happens
       // here, but its Edge Function requires a signed-in user and Factory has none — re-enabling
@@ -292,7 +292,7 @@ export default function FactoryDashboard() {
                   {order.order_documents?.length > 0 && (
                     <div className="factory-attachments">
                       <span className="factory-field-label">Attachments</span>
-                      <OrderAttachments orderId={order.id} withUploader={false} />
+                      <OrderAttachments orderId={order.id} factoryView />
                     </div>
                   )}
 
