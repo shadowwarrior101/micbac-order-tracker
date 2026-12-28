@@ -13,6 +13,7 @@ import '../styles/OrderTable.css'
 const STATUS_CLASS = {
   pending: 'badge-pending',
   production: 'badge-production',
+  labelled: 'badge-labelled',
   ready: 'badge-ready',
   dispatched: 'badge-dispatched',
   cancelled: 'badge-cancelled',
@@ -22,6 +23,7 @@ const STATUS_CLASS = {
 const STATUS_LABEL = {
   pending: 'Pending',
   production: 'In Production',
+  labelled: 'Labels Applied',
   ready: 'Ready',
   dispatched: 'Dispatched',
   cancelled: 'Cancelled',
@@ -57,7 +59,7 @@ const kg = (n) => `${n.toLocaleString()} kg`
 const today = () => localDateStr()
 
 // Only an original that hasn't left the factory can be split; parts can't be split again.
-const canSplit = (order) => !order.parent_order_id && ['pending', 'production', 'ready'].includes(order.status)
+const canSplit = (order) => !order.parent_order_id && ['pending', 'production', 'labelled', 'ready'].includes(order.status)
 
 function PriorityBadge({ priority }) {
   return (
@@ -141,7 +143,7 @@ function OrderDetail({ order, auditCache, loadingAudit }) {
       </div>
 
       <div className="audit-section">
-        <h4>Attachments</h4>
+        <h4>Labels &amp; Attachments</h4>
         <OrderAttachments orderId={order.id} />
       </div>
 

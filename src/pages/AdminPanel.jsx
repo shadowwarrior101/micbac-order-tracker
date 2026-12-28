@@ -9,6 +9,7 @@ const STAT_ITEMS = [
   { key: 'total', label: 'Total Orders', cls: 'stat-total' },
   { key: 'pending', label: 'Pending', cls: 'stat-pending' },
   { key: 'production', label: 'In Production', cls: 'stat-production' },
+  { key: 'labelled', label: 'Labels Applied', cls: 'stat-labelled' },
   { key: 'ready', label: 'Ready to Ship', cls: 'stat-ready' },
   { key: 'dispatched', label: 'Dispatched', cls: 'stat-dispatched' },
 ]
@@ -16,13 +17,14 @@ const STAT_ITEMS = [
 const BAR_ITEMS = [
   { key: 'pending', label: 'Pending', cls: 'bar-pending' },
   { key: 'production', label: 'Production', cls: 'bar-production' },
+  { key: 'labelled', label: 'Labels Applied', cls: 'bar-labelled' },
   { key: 'ready', label: 'Ready', cls: 'bar-ready' },
   { key: 'dispatched', label: 'Dispatched', cls: 'bar-dispatched' },
 ]
 
 export default function AdminPanel({ user, onLogout }) {
   const [orders, setOrders] = useState([])
-  const [stats, setStats] = useState({ total: 0, pending: 0, production: 0, ready: 0, dispatched: 0 })
+  const [stats, setStats] = useState({ total: 0, pending: 0, production: 0, labelled: 0, ready: 0, dispatched: 0 })
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [statusFilter, setStatusFilter] = useState('all')
@@ -97,13 +99,13 @@ export default function AdminPanel({ user, onLogout }) {
         <div className="admin-table-header">
           <h2>All Orders</h2>
           <div className="status-tabs">
-            {['all', 'pending', 'production', 'ready', 'dispatched'].map((s) => (
+            {[{ key: 'all', label: 'All' }, ...BAR_ITEMS].map(({ key, label }) => (
               <button
-                key={s}
-                className={`tab-btn ${statusFilter === s ? 'tab-active' : ''}`}
-                onClick={() => setStatusFilter(s)}
+                key={key}
+                className={`tab-btn ${statusFilter === key ? 'tab-active' : ''}`}
+                onClick={() => setStatusFilter(key)}
               >
-                {s === 'all' ? 'All' : s.charAt(0).toUpperCase() + s.slice(1)}
+                {label}
               </button>
             ))}
           </div>

@@ -54,6 +54,8 @@
 .stat-pending   { background: var(--warning-bg); border-color: var(--warning-border); }
 .stat-production .stat-number { color: var(--info-text); }
 .stat-production { background: var(--info-bg); border-color: var(--info-border); }
+.stat-labelled .stat-number { color: var(--violet-text); }
+.stat-labelled { background: var(--violet-bg); border-color: var(--violet-border); }
 .stat-ready     .stat-number { color: var(--success-text); }
 .stat-ready     { background: var(--success-bg); border-color: var(--success-border); }
 .stat-dispatched .stat-number { color: var(--text-muted); }
@@ -107,6 +109,7 @@
 
 .bar-pending    { background: var(--warning); }
 .bar-production { background: var(--info); }
+.bar-labelled   { background: var(--violet); }
 .bar-ready      { background: var(--success); }
 .bar-dispatched { background: var(--text-light); }
 

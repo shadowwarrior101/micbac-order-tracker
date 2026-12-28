@@ -19,6 +19,9 @@
   --f-blue-bg: rgba(59, 130, 246, 0.12);
   --f-blue-border: rgba(59, 130, 246, 0.28);
   --f-blue-dot: #3b82f6;
+  --f-violet: #a78bfa;
+  --f-violet-bg: rgba(139, 92, 246, 0.14);
+  --f-violet-border: rgba(139, 92, 246, 0.32);
   --f-green: #4ade80;
   --f-green-bg: rgba(34, 197, 94, 0.12);
   --f-green-border: rgba(34, 197, 94, 0.3);
@@ -58,6 +61,9 @@
   --f-blue-bg: #eff6ff;
   --f-blue-border: #bfdbfe;
   --f-blue-dot: #3b82f6;
+  --f-violet: #5b21b6;
+  --f-violet-bg: #f5f3ff;
+  --f-violet-border: #ddd6fe;
   --f-green: #15803d;
   --f-green-bg: rgba(22, 163, 74, 0.1);
   --f-green-border: rgba(22, 163, 74, 0.3);
@@ -172,6 +178,8 @@
 .count-dot-prod { background: var(--f-blue-dot); }
 .count-pill-pend { background: var(--f-accent-bg); border: 1px solid var(--f-accent-border); color: var(--f-accent); }
 .count-dot-pend { background: var(--f-accent); }
+.count-pill-labelled { background: var(--f-violet-bg); border: 1px solid var(--f-violet-border); color: var(--f-violet); }
+.count-dot-labelled { background: var(--f-violet); }
 .count-pill-ready { background: var(--f-green-bg); border: 1px solid var(--f-green-border); color: var(--f-green); }
 .count-dot-ready { background: var(--f-green); }
 
@@ -258,6 +266,12 @@
   border: 1px solid var(--f-blue-border);
 }
 .factory-badge-production .factory-badge-dot { background: var(--f-blue-dot); box-shadow: 0 0 6px var(--f-blue-dot); }
+.factory-badge-labelled {
+  background: var(--f-violet-bg);
+  color: var(--f-violet);
+  border: 1px solid var(--f-violet-border);
+}
+.factory-badge-labelled .factory-badge-dot { background: var(--f-violet); box-shadow: 0 0 6px var(--f-violet); }
 .factory-badge-ready {
   background: var(--f-green-bg);
   color: var(--f-green);
@@ -399,6 +413,8 @@
 }
 .factory-action:disabled { opacity: 0.55; cursor: not-allowed; }
 .factory-action-start { background: var(--f-btn-start-bg); color: var(--f-btn-start-text); }
+/* White on #6d28d9 is ~7:1 in both themes. */
+.factory-action-labels { background: #6d28d9; color: #ffffff; }
 .factory-action-ready { background: var(--f-btn-ready-bg); color: var(--f-btn-ready-text); }
 /* Same in both themes: white on #15803d is ~5:1, readable on a bright floor or a dim one. */
 .factory-action-dispatch { background: #15803d; color: #ffffff; }
@@ -443,3 +459,35 @@
 .factory-attachments .attachment-type { background: var(--f-notes-bg); color: var(--f-text-light); }
 .factory-attachments .attachment-meta,
 .factory-attachments .attachment-empty { color: var(--f-text-light); }
+
+/* Label stickers to put on the packages */
+.factory-labels { margin-bottom: 14px; }
+.factory-labels > .factory-field-label { display: block; width: auto; margin-bottom: 6px; }
+.factory-labels-list { display: flex; flex-direction: column; gap: 8px; }
+.factory-label {
+  display: block;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--f-violet-border);
+  border-radius: 9px;
+  background: var(--f-violet-bg);
+  color: var(--f-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+/* White behind the image: stickers are often transparent PNGs with dark print. */
+.factory-label img { display: block; width: 100%; max-height: 220px; object-fit: contain; background: #ffffff; }
+.factory-label-name { display: flex; align-items: center; gap: 8px; padding: 10px 12px; font-size: 13px; font-weight: 600; }
+.factory-label-name svg { flex-shrink: 0; }
+.factory-label-name span { min-width: 0; overflow-wrap: anywhere; }
+.factory-labels-missing {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px dashed var(--f-warning);
+  border-radius: 9px;
+  color: var(--f-warning);
+  font-size: 13px;
+  font-weight: 600;
+}

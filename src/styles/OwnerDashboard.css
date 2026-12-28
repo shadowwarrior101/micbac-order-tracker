@@ -39,6 +39,12 @@
 .stat-card.stat-production .stat-count,
 .stat-card.stat-production .stat-label { color: var(--info-text); }
 
+.stat-card .stat-label { text-align: left; }
+
+.stat-card.stat-labelled { background: var(--violet-bg); border-color: var(--violet-border); }
+.stat-card.stat-labelled .stat-count,
+.stat-card.stat-labelled .stat-label { color: var(--violet-text); }
+
 .stat-card.stat-ready { background: var(--success-bg); border-color: var(--success-border); }
 .stat-card.stat-ready .stat-count,
 .stat-card.stat-ready .stat-label { color: var(--success-text); }

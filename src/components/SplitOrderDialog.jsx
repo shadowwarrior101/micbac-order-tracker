@@ -61,7 +61,7 @@ export default function SplitOrderDialog({ order, onClose, onSuccess }) {
         >
           <p className="split-intro">
             {order.quantity.toLocaleString()} kg of {order.item} for {order.customer}. Each part becomes its own order
-            with the same details; cost and selling price are shared by kg. Set the bags on each part afterwards with
+            with the same details and labels; cost and selling price are shared by kg. Set the bags on each part afterwards with
             Edit.
           </p>
 

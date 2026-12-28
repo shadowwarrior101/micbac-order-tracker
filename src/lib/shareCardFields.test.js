@@ -51,6 +51,10 @@ describe('shareCardFields', () => {
     }
   })
 
+  it('has a label for the Labels Applied step', () => {
+    expect(shareCardFields({ ...order, status: 'labelled' }).status).toBe('LABELS APPLIED')
+  })
+
   it('turns packaging keys into words', () => {
     expect(shareCardFields({ ...order, packaging: 'jumbo_bag' }).rows[2]).toEqual(['Packaging', 'Jumbo Bag'])
   })

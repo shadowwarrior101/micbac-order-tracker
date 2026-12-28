@@ -36,9 +36,9 @@ export async function getProfile(userId) {
 }
 
 export async function getOrders({ status, priority, search, dateFrom, dateTo, client = supabase } = {}) {
-  // order_documents(doc_type) feeds the 📎 marker. RLS filters it per viewer, so the factory's
-  // count already leaves out POs.
-  let query = client.from('orders').select('*, order_documents(doc_type)').order('created_at', { ascending: false })
+  // order_documents feeds the 📎 marker and the factory's label previews. RLS filters it per viewer,
+  // so the factory never gets POs.
+  let query = client.from('orders').select('*, order_documents(id, doc_type, file_name, storage_path)').order('created_at', { ascending: false })
 
   // Cancelled orders are a soft delete, and a split original is replaced by its parts — both
   // hidden unless explicitly asked for.
@@ -114,6 +114,7 @@ export async function updateOrderStatus(orderId, newStatus, changedBy, currentSt
 
   const actionMap = {
     production: 'Started Production',
+    labelled: 'Labels Ready',
     ready: 'Marked Ready',
     dispatched: 'Dispatched',
     cancelled: 'Cancelled',
@@ -170,6 +171,7 @@ export async function getOrderStats() {
   const stats = {
     pending: 0,
     production: 0,
+    labelled: 0,
     ready: 0,
     dispatched: 0,
     total: 0,

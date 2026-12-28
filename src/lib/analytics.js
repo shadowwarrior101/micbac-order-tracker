@@ -121,7 +121,7 @@ export function computeAnalytics(orders, audit, now = new Date()) {
     .sort((a, b) => b.profit - a.profit)
     .slice(0, 4)
 
-  const statusCounts = { pending: 0, production: 0, ready: 0, dispatched: 0 }
+  const statusCounts = { pending: 0, production: 0, labelled: 0, ready: 0, dispatched: 0 }
   orders.forEach((o) => {
     statusCounts[o.status] = (statusCounts[o.status] || 0) + 1
   })

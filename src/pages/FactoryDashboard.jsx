@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { RefreshCw, PlayCircle, CheckCircle2, Truck, Sun, Moon } from 'lucide-react'
+import { RefreshCw, PlayCircle, CheckCircle2, Tag, Truck, Sun, Moon } from 'lucide-react'
 import { factorySupabase, getOrders, updateOrderStatus } from '../lib/supabase'
 import { localDateStr } from '../lib/dates'
 import markLight from '../assets/mark-light.png'
@@ -7,6 +7,8 @@ import markDark from '../assets/mark-dark.png'
 import BrandingShowcase from '../components/BrandingShowcase'
 import ShareOrderButton from '../components/ShareOrderButton'
 import OrderAttachments from '../components/OrderAttachments'
+import OrderLabels from '../components/OrderLabels'
+import { GENERAL_DOC_TYPES, LABEL_DOC_TYPE } from '../lib/orderDocuments'
 import '../styles/FactoryDashboard.css'
 import { formatBagLine } from '../lib/bags'
 
@@ -25,7 +27,15 @@ const STEPS = {
     // Forward-only state machine, so a mis-tap can't be undone from here — confirm first.
     confirm: 'Confirm this order is LOADED IN TRUCKS and DISPATCHED? This cannot be undone.',
   },
-  production: { badge: 'IN PRODUCTION', next: 'ready', label: 'Mark as Ready', Icon: CheckCircle2, cls: 'factory-action-ready' },
+  labelled: { badge: 'LABELS APPLIED', next: 'ready', label: 'Mark as Ready', Icon: CheckCircle2, cls: 'factory-action-ready' },
+  production: {
+    badge: 'IN PRODUCTION',
+    next: 'labelled',
+    label: 'Labels Ready',
+    Icon: Tag,
+    cls: 'factory-action-labels',
+    confirm: 'Have the LABELS been applied to ALL packages of this order? This cannot be undone.',
+  },
   pending: { badge: 'PENDING', next: 'production', label: 'Start Production', Icon: PlayCircle, cls: 'factory-action-start' },
 }
 
@@ -95,6 +105,7 @@ export default function FactoryDashboard() {
   }
 
   const prodCount = orders.filter((o) => o.status === 'production').length
+  const labelledCount = orders.filter((o) => o.status === 'labelled').length
   const pendCount = orders.filter((o) => o.status === 'pending').length
   const readyCount = orders.filter((o) => o.status === 'ready').length
 
@@ -134,6 +145,10 @@ export default function FactoryDashboard() {
             <span className="count-pill count-pill-ready">
               <span className="count-dot count-dot-ready" />
               {readyCount} Ready
+            </span>
+            <span className="count-pill count-pill-labelled">
+              <span className="count-dot count-dot-labelled" />
+              {labelledCount} Labels Applied
             </span>
             <span className="count-pill count-pill-prod">
               <span className="count-dot count-dot-prod" />
@@ -198,6 +213,9 @@ export default function FactoryDashboard() {
               const step = STEPS[order.status]
               const ds = step ? urgency(order.readiness_date) : 'done'
               const isUpdating = updating === order.id
+              const docs = order.order_documents ?? []
+              const labels = docs.filter((d) => d.doc_type === LABEL_DOC_TYPE)
+              const otherDocs = docs.filter((d) => d.doc_type !== LABEL_DOC_TYPE)
               return (
                 <div key={order.id} className={`factory-card factory-card-${ds}`}>
                   <div className="factory-card-top">
@@ -281,6 +299,8 @@ export default function FactoryDashboard() {
                     <BrandingShowcase label={order.branding} />
                   </div>
 
+                  <OrderLabels docs={labels} showMissing={order.status === 'pending' || order.status === 'production'} />
+
                   {order.notes && (
                     <div className="factory-notes">
                       <span className="factory-notes-label">Notes</span>
@@ -289,10 +309,15 @@ export default function FactoryDashboard() {
                   )}
 
                   {/* POs never reach here: anon RLS returns only non-PO attachments. */}
-                  {order.order_documents?.length > 0 && (
+                  {otherDocs.length > 0 && (
                     <div className="factory-attachments">
                       <span className="factory-field-label">Attachments</span>
-                      <OrderAttachments orderId={order.id} factoryView />
+                      <OrderAttachments
+                        orderId={order.id}
+                        factoryView
+                        docTypes={GENERAL_DOC_TYPES}
+                        refreshKey={otherDocs.map((d) => d.id).join()}
+                      />
                     </div>
                   )}
 

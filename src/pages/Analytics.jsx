@@ -6,12 +6,14 @@ import '../styles/Analytics.css'
 const STATUS_COLORS = {
   pending: '#fbbf24',
   production: '#3b82f6',
+  labelled: '#a78bfa',
   ready: '#10b981',
   dispatched: '#9ca3af',
 }
 const STATUS_LABEL = {
   pending: 'Pending',
   production: 'Production',
+  labelled: 'Labels Applied',
   ready: 'Ready',
   dispatched: 'Dispatched',
 }

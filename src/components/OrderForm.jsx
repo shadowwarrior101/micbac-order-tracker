@@ -7,7 +7,7 @@ import BrandingPicker from './BrandingPicker'
 import BagLinesEditor from './BagLinesEditor'
 import AttachmentPicker from './AttachmentPicker'
 import OrderAttachments from './OrderAttachments'
-import { uploadOrderDocument } from '../lib/orderDocuments'
+import { uploadOrderDocument, LABEL_DOC_TYPES, GENERAL_DOC_TYPES } from '../lib/orderDocuments'
 import { cleanBagLines, toBagRows } from '../lib/bags'
 import Combobox from './Combobox'
 import { COUNTRIES } from '../lib/countries'
@@ -80,6 +80,7 @@ export default function OrderForm({ user, order, copyFrom, onClose, onSuccess })
   const [error, setError] = useState('')
   const [customers, setCustomers] = useState([])
   const [pendingFiles, setPendingFiles] = useState([])
+  const [pendingLabels, setPendingLabels] = useState([])
 
   useEffect(() => {
     getCustomers()
@@ -131,7 +132,7 @@ export default function OrderForm({ user, order, copyFrom, onClose, onSuccess })
       // The order is saved at this point, so a failed upload is reported but doesn't keep the
       // form open (submitting again would create a second order).
       const failed = []
-      for (const { file, docType } of pendingFiles) {
+      for (const { file, docType } of [...pendingLabels, ...pendingFiles]) {
         try {
           await uploadOrderDocument(saved.id, docType, file)
         } catch (err) {
@@ -390,9 +391,16 @@ export default function OrderForm({ user, order, copyFrom, onClose, onSuccess })
             </div>
 
             <div className="form-group form-group-full">
+              <label>Labels / stickers for the packing</label>
+              {isEdit && <OrderAttachments orderId={order.id} canDelete docTypes={LABEL_DOC_TYPES} />}
+              <AttachmentPicker docTypes={LABEL_DOC_TYPES} pending={pendingLabels} onChange={setPendingLabels} />
+              <p className="form-hint form-hint-info">The factory sees these and confirms they are applied before marking the order ready.</p>
+            </div>
+
+            <div className="form-group form-group-full">
               <label>Attachments (PO, sales contract)</label>
-              {isEdit && <OrderAttachments orderId={order.id} canDelete />}
-              <AttachmentPicker pending={pendingFiles} onChange={setPendingFiles} />
+              {isEdit && <OrderAttachments orderId={order.id} canDelete docTypes={GENERAL_DOC_TYPES} />}
+              <AttachmentPicker docTypes={GENERAL_DOC_TYPES} pending={pendingFiles} onChange={setPendingFiles} />
             </div>
           </div>
 

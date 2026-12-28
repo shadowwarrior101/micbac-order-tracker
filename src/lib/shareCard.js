@@ -20,6 +20,7 @@ const COLORS = {
 const STATUS_COLOR = {
   PENDING: '#eab308',
   'IN PRODUCTION': '#3b82f6',
+  'LABELS APPLIED': '#a78bfa',
   READY: '#22c55e',
   DISPATCHED: '#a8a29e',
 }

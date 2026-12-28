@@ -4,11 +4,18 @@ import { supabase, factorySupabase } from './supabase'
 const BUCKET = 'order-documents'
 const SIGNED_URL_SECONDS = 60 * 10
 
+export const LABEL_DOC_TYPE = 'label'
+
 export const ORDER_DOC_TYPES = [
+  { value: LABEL_DOC_TYPE, label: 'Label' },
   { value: 'po', label: 'PO' },
   { value: 'sales_contract', label: 'Sales contract' },
   { value: 'other', label: 'Other' },
 ]
+
+// Labels have their own field in the order form and their own section on the factory card.
+export const LABEL_DOC_TYPES = ORDER_DOC_TYPES.filter((t) => t.value === LABEL_DOC_TYPE)
+export const GENERAL_DOC_TYPES = ORDER_DOC_TYPES.filter((t) => t.value !== LABEL_DOC_TYPE)
 
 export const MAX_ORDER_DOC_BYTES = 20 * 1024 * 1024
 
@@ -49,6 +56,13 @@ export async function uploadOrderDocument(orderId, docType, file) {
   return data
 }
 
+// { storage_path: signed URL } for showing label images on the factory cards.
+export async function getFactoryPreviewUrls(paths) {
+  const { data, error } = await factorySupabase.storage.from(BUCKET).createSignedUrls(paths, SIGNED_URL_SECONDS)
+  if (error) throw error
+  return Object.fromEntries(data.filter((d) => d.signedUrl).map((d) => [d.path, d.signedUrl]))
+}
+
 // The tab is opened before the await: browsers (Safari especially) block window.open calls that
 // aren't directly inside the click handler.
 export async function openOrderDocument(doc, { factoryView = false } = {}) {
@@ -73,6 +87,17 @@ export async function openOrderDocument(doc, { factoryView = false } = {}) {
 export async function deleteOrderDocument(doc) {
   const { error: rowError } = await supabase.from('order_documents').delete().eq('id', doc.id)
   if (rowError) throw rowError
+  // Parts of a split order share their label files, so keep the file while another order uses it.
+  const { data: others, error: othersError } = await supabase
+    .from('order_documents')
+    .select('id')
+    .eq('storage_path', doc.storage_path)
+    .limit(1)
+  if (othersError) {
+    console.error('Attachment row deleted but file left in place:', othersError)
+    return
+  }
+  if (others.length > 0) return
   const { error } = await supabase.storage.from(BUCKET).remove([doc.storage_path])
   if (error) console.error('Attachment row deleted but file removal failed:', error)
 }

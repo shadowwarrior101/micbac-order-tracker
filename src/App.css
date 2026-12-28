@@ -34,6 +34,10 @@
   --info-bg: #eff6ff;
   --info-border: #bfdbfe;
   --info-text: #1e40af;
+  --violet: #8b5cf6;
+  --violet-bg: #f5f3ff;
+  --violet-border: #ddd6fe;
+  --violet-text: #5b21b6;
   --neutral-bg: #f9fafb;
   --low-text: #a8a29e;
   --bg: #f5f4f1;
@@ -74,6 +78,9 @@
   --info-bg: rgba(59, 130, 246, 0.1);
   --info-border: rgba(59, 130, 246, 0.22);
   --info-text: #60a5fa;
+  --violet-bg: rgba(139, 92, 246, 0.12);
+  --violet-border: rgba(139, 92, 246, 0.26);
+  --violet-text: #a78bfa;
   --neutral-bg: rgba(156, 163, 175, 0.08);
   --low-text: #7a7570;
 
@@ -249,6 +256,7 @@ h1, h2, h3 {
 }
 .badge-pending    { background: var(--warning-bg); color: var(--warning-text); }
 .badge-production { background: var(--info-bg);    color: var(--info-text); }
+.badge-labelled   { background: var(--violet-bg);  color: var(--violet-text); }
 .badge-ready      { background: var(--success-bg); color: var(--success-text); }
 .badge-dispatched { background: var(--neutral-bg); color: var(--text-muted); }
 

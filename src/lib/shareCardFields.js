@@ -7,6 +7,7 @@ import { formatBagLine } from './bags'
 const STATUS_LABEL = {
   pending: 'PENDING',
   production: 'IN PRODUCTION',
+  labelled: 'LABELS APPLIED',
   ready: 'READY',
   dispatched: 'DISPATCHED',
 }

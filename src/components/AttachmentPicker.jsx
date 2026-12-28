@@ -1,14 +1,15 @@
 import { useRef, useState } from 'react'
 import { Paperclip, X } from 'lucide-react'
-import { ORDER_DOC_TYPES, MAX_ORDER_DOC_BYTES } from '../lib/orderDocuments'
+import { MAX_ORDER_DOC_BYTES } from '../lib/orderDocuments'
 
 const ACCEPT = '.pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx'
 
 // Files chosen in the order form, uploaded by the form after the order itself is saved (a new
 // order has no id to attach to until then). pending: [{ file, docType }].
-export default function AttachmentPicker({ pending, onChange }) {
+// docTypes: the types on offer; with a single one there is nothing to choose, so no dropdown.
+export default function AttachmentPicker({ docTypes, pending, onChange }) {
   const inputRef = useRef(null)
-  const [docType, setDocType] = useState('po')
+  const [docType, setDocType] = useState(docTypes[0].value)
   const [dragging, setDragging] = useState(false)
   const [error, setError] = useState('')
 
@@ -23,13 +24,15 @@ export default function AttachmentPicker({ pending, onChange }) {
   return (
     <div className="attachment-picker">
       <div className="attachment-picker-row">
-        <select value={docType} onChange={(e) => setDocType(e.target.value)} aria-label="Attachment type">
-          {ORDER_DOC_TYPES.map((t) => (
-            <option key={t.value} value={t.value}>
-              {t.label}
-            </option>
-          ))}
-        </select>
+        {docTypes.length > 1 && (
+          <select value={docType} onChange={(e) => setDocType(e.target.value)} aria-label="Attachment type">
+            {docTypes.map((t) => (
+              <option key={t.value} value={t.value}>
+                {t.label}
+              </option>
+            ))}
+          </select>
+        )}
         <button
           type="button"
           className={`attachment-dropzone ${dragging ? 'attachment-dropzone-active' : ''}`}
@@ -66,7 +69,7 @@ export default function AttachmentPicker({ pending, onChange }) {
           {pending.map((p, i) => (
             <li key={i} className="attachment-item">
               <span className="attachment-open attachment-pending">
-                <span className="attachment-type">{ORDER_DOC_TYPES.find((t) => t.value === p.docType)?.label}</span>
+                <span className="attachment-type">{docTypes.find((t) => t.value === p.docType)?.label}</span>
                 <span className="attachment-name">{p.file.name}</span>
               </span>
               <span className="attachment-meta">uploads on save</span>

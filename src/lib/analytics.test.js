@@ -76,6 +76,7 @@ describe('computeAnalytics', () => {
       NOW,
     )
     expect(r.activeCount).toBe(2)
+    expect(r.statusCounts).toEqual({ pending: 1, production: 0, labelled: 0, ready: 1, dispatched: 1 })
     expect(r.pipeline.revenue).toBe(150)
     expect(r.pipeline.profit).toBe(50)
     expect(r.pipeline.unpricedCount).toBe(1)

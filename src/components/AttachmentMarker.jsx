@@ -1,7 +1,7 @@
 import { Paperclip } from 'lucide-react'
 import '../styles/OrderTable.css'
 
-// Needs the order_documents(doc_type) embed from getOrders. Rows are already RLS-filtered per viewer.
+// Needs the order_documents embed from getOrders. Rows are already RLS-filtered per viewer.
 export default function AttachmentMarker({ order }) {
   const count = order.order_documents?.length ?? 0
   if (count === 0) return null

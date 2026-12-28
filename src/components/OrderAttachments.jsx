@@ -6,8 +6,8 @@ import { ORDER_DOC_TYPES, getOrderDocuments, openOrderDocument, deleteOrderDocum
 const typeLabel = (value) => ORDER_DOC_TYPES.find((t) => t.value === value)?.label ?? value
 
 // Saved attachments of one order. canDelete is a UI convenience only: RLS and the storage
-// policies are what actually restrict deletes to the owner.
-export default function OrderAttachments({ orderId, canDelete = false, refreshKey = 0, factoryView = false }) {
+// policies are what actually restrict deletes to the owner. docTypes limits which types are listed.
+export default function OrderAttachments({ orderId, canDelete = false, refreshKey = 0, factoryView = false, docTypes = ORDER_DOC_TYPES }) {
   const [docs, setDocs] = useState(null)
   const [error, setError] = useState(null)
 
@@ -43,11 +43,12 @@ export default function OrderAttachments({ orderId, canDelete = false, refreshKe
 
   if (error) return <p className="attachment-error">{error}</p>
   if (!docs) return <p className="attachment-empty">Loading attachments…</p>
-  if (docs.length === 0) return <p className="attachment-empty">No attachments.</p>
+  const shown = docs.filter((d) => docTypes.some((t) => t.value === d.doc_type))
+  if (shown.length === 0) return <p className="attachment-empty">None uploaded yet.</p>
 
   return (
     <ul className="attachment-list">
-      {docs.map((doc) => (
+      {shown.map((doc) => (
         <li key={doc.id} className="attachment-item">
           <button type="button" className="attachment-open" onClick={() => open(doc)} title="Open">
             <FileText size={14} />

@@ -12,6 +12,7 @@ const STATUS_TABS = [
   { key: 'all', label: 'All Orders' },
   { key: 'pending', label: 'Pending' },
   { key: 'production', label: 'In Production' },
+  { key: 'labelled', label: 'Labels Applied' },
   { key: 'ready', label: 'Ready' },
   { key: 'dispatched', label: 'Dispatched' },
 ]
@@ -25,6 +26,7 @@ export default function OwnerDashboard({ user, onLogout }) {
     total: 0,
     pending: 0,
     production: 0,
+    labelled: 0,
     ready: 0,
     dispatched: 0,
     urgent: 0,
