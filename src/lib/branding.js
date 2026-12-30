@@ -6,6 +6,8 @@ export async function getBrandingOptions() {
   return data
 }
 
+// 'bags/...' photos ship with the site (public/bags); all others are in the packaging-images bucket.
 export function brandingImageUrl(imagePath) {
+  if (imagePath.startsWith('bags/')) return `${import.meta.env.BASE_URL}${imagePath}`
   return supabase.storage.from('packaging-images').getPublicUrl(imagePath).data.publicUrl
 }
