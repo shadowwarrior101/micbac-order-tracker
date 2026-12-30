@@ -32,16 +32,38 @@ export async function getOrderDocuments(orderId, { factoryView = false } = {}) {
   return data
 }
 
+const RETRY_DELAYS_MS = [1000, 3000]
+
+// Retries only when no answer came back (dropped connection); a refusal by the server is final.
+async function uploadWithRetry(path, blob) {
+  for (let attempt = 0; ; attempt++) {
+    const { error } = await supabase.storage.from(BUCKET).upload(path, blob, { contentType: blob.type })
+    if (!error) return
+    // An earlier try got through and only its answer was lost. Paths are unique, so it's this file.
+    if (attempt > 0 && String(error.statusCode) === '409') return
+    if (error.statusCode || error.status) throw error
+    if (attempt === RETRY_DELAYS_MS.length) {
+      throw new Error('the connection dropped during the upload. Check the internet and try again.')
+    }
+    await new Promise((resolve) => setTimeout(resolve, RETRY_DELAYS_MS[attempt]))
+  }
+}
+
 // Path is generated, never the user's file name, so odd characters can't break the storage key;
 // the original name is kept in file_name for display and download.
 export async function uploadOrderDocument(orderId, docType, file) {
   if (file.size > MAX_ORDER_DOC_BYTES) throw new Error(`${file.name} is larger than 20 MB.`)
   const ext = file.name.includes('.') ? file.name.split('.').pop().toLowerCase() : 'bin'
   const path = `${orderId}/${docType}-${crypto.randomUUID()}.${ext}`
-  const { error: uploadError } = await supabase.storage
-    .from(BUCKET)
-    .upload(path, file, { contentType: file.type || undefined })
-  if (uploadError) throw uploadError
+  // Read it first: browsers report an unreadable file (moved, renamed, still in iCloud) and a dropped
+  // connection with the same vague message ("Load failed" in Safari).
+  let contents
+  try {
+    contents = await file.arrayBuffer()
+  } catch {
+    throw new Error('the browser could not read this file. It may have been moved, renamed or changed. Choose it again.')
+  }
+  await uploadWithRetry(path, new Blob([contents], { type: file.type || 'application/octet-stream' }))
 
   const { data, error } = await supabase
     .from('order_documents')
